@@ -9,6 +9,7 @@ use App\Http\Controllers\Backend\ServiceController;
 use App\Http\Controllers\Backend\AdminLoginController;
 use App\Http\Controllers\Backend\RoomTypeController;
 use App\Http\Controllers\Backend\RoomController;
+use App\Http\Controllers\API\BookingController;
 
 // Laravel Authentication Routes for Regular Users (login, register, logout, password reset)
 Auth::routes();
@@ -38,6 +39,26 @@ Route::middleware(['auth', 'role:admin,owner'])->group(function () {
     Route::resource('/backend/services', ServiceController::class);
     Route::resource('/backend/room-types', RoomTypeController::class);
     Route::resource('/backend/rooms', RoomController::class);
+});
+
+Route::middleware('auth:sanctum')->prefix('bookings')->group(function () {
+
+    // Customer
+    Route::post('/', [BookingController::class, 'store']);
+    Route::get('/my-bookings', [BookingController::class, 'myBookings']);
+    Route::post('/{booking}/cancel', [BookingController::class, 'cancel']);
+
+    // Owner
+    Route::get('/owner/list', [BookingController::class, 'ownerBookings']);
+    Route::post('/{booking}/approve', [BookingController::class, 'approve']);
+    Route::post('/{booking}/decline', [BookingController::class, 'decline']);
+
+    // Admin
+    Route::get('/admin/all', [BookingController::class, 'index']);
+    Route::get('/admin/summary', [BookingController::class, 'summary']);
+
+    // Customer, owner, or admin viewing an authorized booking
+    Route::get('/{booking}', [BookingController::class, 'show']);
 });
 
 // Example: Admin-only routes (uncomment when you add user or system management)
