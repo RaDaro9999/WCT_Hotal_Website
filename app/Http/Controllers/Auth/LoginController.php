@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
@@ -26,7 +27,7 @@ class LoginController extends Controller
      *
      * @var string
      */
-    protected $redirectTo = '/home';
+    protected $redirectTo = '/';
 
     /**
      * Create a new controller instance.
@@ -39,13 +40,21 @@ class LoginController extends Controller
         $this->middleware('auth')->only('logout');
     }
 
-    protected function redirectTo(): string
+    /**
+     * Block admin and owner from logging in via the regular user login page.
+     */
+    protected function authenticated(Request $request, $user)
     {
-        $role = Auth::user()->role;
+        if (in_array($user->role, ['admin', 'owner'])) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        return match ($role) {
-            'admin', 'owner' => '/backend/services',
-            default => '/',
-        };
+            return redirect()->route('login')->withErrors([
+                'email' => 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ។',
+            ]);
+        }
+
+        return redirect()->route('pages.home');
     }
 }

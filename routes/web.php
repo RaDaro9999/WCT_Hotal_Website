@@ -6,8 +6,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Backend\ServiceController;
+use App\Http\Controllers\Backend\AdminLoginController;
 
-// Laravel Authentication Routes (login, register, logout, password reset)
+// Laravel Authentication Routes for Regular Users (login, register, logout, password reset)
 Auth::routes();
 
 // Default dashboard route after login (if not overridden by role redirect)
@@ -19,6 +20,11 @@ Route::get('/categories', [CategoryController::class, 'index'])->name('categorie
 // Public Frontend Page Routes (accessible to everyone)
 Route::get('/', [PageController::class, 'index'])->name('pages.home');
 Route::get('/services', [PageController::class, 'services'])->name('pages.services');
+
+// Separate Login / Logout Routes for Admin & Property Owner
+Route::get('/backend/login', [AdminLoginController::class, 'showLoginForm'])->name('backend.login');
+Route::post('/backend/login', [AdminLoginController::class, 'login'])->name('backend.login.submit');
+Route::post('/backend/logout', [AdminLoginController::class, 'logout'])->name('backend.logout');
 
 // Backend Management Routes (restricted to logged-in Admin and Property Owner roles)
 Route::middleware(['auth', 'role:admin,owner'])->group(function () {
