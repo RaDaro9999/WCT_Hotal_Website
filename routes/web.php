@@ -7,6 +7,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Backend\ServiceController;
 use App\Http\Controllers\Backend\AdminLoginController;
+use App\Http\Controllers\Backend\RoomTypeController;
+use App\Http\Controllers\Backend\RoomController;
 
 // Laravel Authentication Routes for Regular Users (login, register, logout, password reset)
 Auth::routes();
@@ -30,6 +32,12 @@ Route::post('/backend/logout', [AdminLoginController::class, 'logout'])->name('b
 Route::middleware(['auth', 'role:admin,owner'])->group(function () {
     // CRUD routes for Services (index, create, store, show, edit, update, destroy)
     Route::resource('/backend/services', ServiceController::class);
+});
+
+Route::middleware(['auth', 'role:admin,owner'])->group(function () {
+    Route::resource('/backend/services', ServiceController::class);
+    Route::resource('/backend/room-types', RoomTypeController::class);
+    Route::resource('/backend/rooms', RoomController::class);
 });
 
 // Example: Admin-only routes (uncomment when you add user or system management)
