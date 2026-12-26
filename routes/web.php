@@ -1,26 +1,32 @@
 <?php
 
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\Backend\ServiceController;
 
-
+// Laravel Authentication Routes (login, register, logout, password reset)
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
-Route::get(
-    '/categories',
-    [
-        App\Http\Controllers\CategoryController::class,
-        'index'
-    ]
-);
+// Default dashboard route after login (if not overridden by role redirect)
+Route::get('/home', [HomeController::class, 'index'])->name('home');
 
-// Page Routes
-Route::get('/', [App\Http\Controllers\PageController::class, 'index'])->name('pages.home');
-Route::get('/services', [App\Http\Controllers\PageController::class, 'services'])->name('pages.services');
+// Category listing route
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 
-// Backend Routes
-Route::group([
-    'middleware' => 'auth'
-], function () {
-    Route::resource('/backend/services', App\Http\Controllers\Backend\ServiceController::class);
+// Public Frontend Page Routes (accessible to everyone)
+Route::get('/', [PageController::class, 'index'])->name('pages.home');
+Route::get('/services', [PageController::class, 'services'])->name('pages.services');
+
+// Backend Management Routes (restricted to logged-in Admin and Property Owner roles)
+Route::middleware(['auth', 'role:admin,owner'])->group(function () {
+    // CRUD routes for Services (index, create, store, show, edit, update, destroy)
+    Route::resource('/backend/services', ServiceController::class);
 });
+
+// Example: Admin-only routes (uncomment when you add user or system management)
+// Route::middleware(['auth', 'role:admin'])->group(function () {
+//     // Route::resource('/backend/users', UserController::class);
+// });
